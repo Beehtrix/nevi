@@ -40,8 +40,11 @@ impl MacroState {
     /// Stop recording and save the macro
     pub fn stop_recording(&mut self) {
         if let Some(register) = self.recording.take() {
-            // Only save if we recorded something
-            if !self.current_recording.is_empty() {
+            // `qaq` records nothing and empties the register (`:h q`), the
+            // usual way to clear it before building a recursive macro.
+            if self.current_recording.is_empty() {
+                self.macros.remove(&register);
+            } else {
                 self.macros.insert(register, self.current_recording.clone());
             }
             self.current_recording.clear();

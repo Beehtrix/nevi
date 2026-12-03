@@ -15642,6 +15642,24 @@ mod tests {
     }
 
     #[test]
+    fn empty_macro_recording_clears_the_register() {
+        // Vim: `qaq` records nothing into `a`, so a later `@a` does nothing.
+        let mut editor = Editor::default();
+        editor.replace_buffer_content("abcdefgh\n");
+        for k in ['q', 'a', 'x', 'q'] {
+            handle_key(&mut editor, key(k));
+        }
+        assert_eq!(editor.buffer().content(), "bcdefgh\n");
+
+        for k in ['q', 'a', 'q', '@', 'a'] {
+            handle_key(&mut editor, key(k));
+        }
+
+        assert_eq!(editor.buffer().content(), "bcdefgh\n");
+        assert!(editor.macros.get_macro('a').is_none());
+    }
+
+    #[test]
     fn insert_ctrl_e_that_copied_nothing_is_dropped_from_dot_repeat() {
         // On the last line <C-e> has nothing to copy. Replaying the key on
         // another line would insert something Vim never did.
